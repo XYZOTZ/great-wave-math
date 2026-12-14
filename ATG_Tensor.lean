@@ -115,11 +115,14 @@ def productRows (f : Nat → Fin d → Rat) : List (Fin d) → Rat
 def evaluate (terms : List (Factor d)) (xs : List (Fin d)) (k : Fin d) : Rat :=
   (terms.map (fun f => productRows f.rows xs * f.last k)).sum
 
-/-- A 是公共分母 2^b 下的整数分子，p/q 为允许的逐项误差。 -/
-def Admissible (n M p q b : Nat) (A : Table d) : Prop :=
-  (∀ k, A (List.replicate n k) k = Int.ofNat (2^b)) ∧
+/-- A 是公共分母 D 下的整数分子，p/q 为允许的逐项误差。 -/
+def Good (n M p q D : Nat) (A : Table d) : Prop :=
+  (∀ k, A (List.replicate n k) k = Int.ofNat D) ∧
   ∀ xs k, xs.length = n → xs ≠ List.replicate n k → ∃ t : Int,
-    q * (A xs k + Int.ofNat (2^b) * (Int.ofNat M * t)).natAbs ≤ p * 2^b
+    q * (A xs k + Int.ofNat D * (Int.ofNat M * t)).natAbs ≤ p * D
+
+def Admissible (n M p q b : Nat) (A : Table d) : Prop :=
+  Good n M p q (2^b) A
 
 /-- 公共分母可以吸收到最后一项，故按分子张量计算有理外积秩。 -/
 def Achievable (n d M p q r : Nat) : Prop :=
@@ -158,10 +161,13 @@ private theorem odd_divisor (M : Nat) (hM : 0 < M) (hn : ¬ ∃ a : Nat, M = 2^a
       rw [Nat.gcd_comm M 2, Nat.gcd_rec, show M % 2 = 1 by omega]
       decide
 
-theorem one_impossible (n d M p q : Nat) (hn : 0 < n) (hd : 2 ≤ d)
-    (hM : 2 ≤ M) (hpq : p < q) (hnot : ¬ ∃ a : Nat, M = 2^a) :
-    ¬ Achievable n d M p q 1 := by
-  rintro ⟨b,A,hA,terms,hterms,eval⟩
+theorem rank_one_minor (n d M p q D : Nat) (hn : 0 < n) (hd : 2 ≤ d)
+    (hD : 0 < D) (hpq : p < q) (A : Table d) (hA : Good n M p q D A)
+    (terms : List (Factor d)) (hterms : terms.length = 1)
+    (eval : ∀ xs k, xs.length = n → (A xs k : Rat) = evaluate terms xs k) :
+    ∃ x y u v : Int, x*y = Int.ofNat D * Int.ofNat D ∧
+      (x + Int.ofNat D * (Int.ofNat M * u)).natAbs < D ∧
+      (y + Int.ofNat D * (Int.ofNat M * v)).natAbs < D := by
   obtain ⟨f, rfl⟩ := List.length_eq_one_iff.mp hterms
   let i : Fin d := ⟨0,by omega⟩
   let j : Fin d := ⟨1,by omega⟩
@@ -173,20 +179,28 @@ theorem one_impossible (n d M p q : Nat) (hn : 0 < n) (hd : 2 ≤ d)
       (A (row a) c : Rat) = productRows f.rows (row a) * f.last c := by
     rw [eval _ _ (List.length_replicate)]
     simp [evaluate, Rat.add_zero, row]
-  have prod : A (row i) j * A (row j) i = Int.ofNat (2^b) * Int.ofNat (2^b) := by
+  have prod : A (row i) j * A (row j) i = Int.ofNat D * Int.ofNat D := by
     calc
       _ = A (row i) i * A (row j) j := by
         apply Rat.intCast_inj.mp
         rw [Rat.intCast_mul, Rat.intCast_mul, ev, ev, ev, ev]
         grind
       _ = _ := by unfold row; rw [hA.1, hA.1]
-  have small (e : Nat) (he : q * e ≤ p * 2^b) : e < 2^b := by
-    have lt := Nat.mul_lt_mul_of_pos_right hpq (Nat.pow_pos (n := b) (by decide : 0 < 2))
+  have small (e : Nat) (he : q * e ≤ p * D) : e < D := by
+    have lt := Nat.mul_lt_mul_of_pos_right hpq hD
     exact Nat.lt_of_mul_lt_mul_left (Nat.lt_of_le_of_lt he lt)
-  obtain ⟨l,hl,hc,hdiv⟩ := odd_divisor M (by omega) hnot
   obtain ⟨u,hu⟩ := hA.2 (row i) j List.length_replicate ne
   obtain ⟨v,hv⟩ := hA.2 (row j) i List.length_replicate ne.symm
-  exact oddFactorObstruction b M l hl hc hdiv _ _ u v prod (small _ hu) (small _ hv)
+  exact ⟨_,_,u,v,prod,small _ hu,small _ hv⟩
+
+theorem one_impossible (n d M p q : Nat) (hn : 0 < n) (hd : 2 ≤ d)
+    (hM : 2 ≤ M) (hpq : p < q) (hnot : ¬ ∃ a : Nat, M = 2^a) :
+    ¬ Achievable n d M p q 1 := by
+  rintro ⟨b,A,hA,terms,hterms,eval⟩
+  obtain ⟨l,hl,hc,hdiv⟩ := odd_divisor M (by omega) hnot
+  obtain ⟨x,y,u,v,hxy,hx,hy⟩ := rank_one_minor n d M p q (2^b) hn hd
+    (Nat.pow_pos (by decide)) hpq A hA terms hterms eval
+  exact oddFactorObstruction b M l hl hc hdiv x y u v hxy hx hy
 
 /-- 固定 D 后，用商做第一项，余数补齐对角线。 -/
 def entry (X D i j : Nat) := X^i * (D / X^j) + D % X^j
@@ -265,9 +279,9 @@ private theorem bounded (n d L X i : Nat) (hX : X ≤ 2^L) (hi : i ≤ cap n d) 
   exact Nat.le_trans (Nat.pow_le_pow_left hX _) (Nat.pow_le_pow_right
     (Nat.pow_pos (by decide)) (Nat.succ_le_succ hi))
 
-theorem numerator_valid (n d M p q L X : Nat) (hp : 0 < p) (hq : 0 < q)
-    (hm : M ∣ X) (hx : 2*q ≤ X) (hX : X ≤ 2^L) :
-    Admissible n M p q (bits n d L) (numerator n X (2^bits n d L) : Table d) := by
+theorem large_denominator (n d M p q D X : Nat) (hp : 0 < p) (hq : 0 < q)
+    (hm : M ∣ X) (hx : 2*q ≤ X) (hD : X^(cap n d+1) ≤ D) :
+    Good n M p q D (numerator n X D : Table d) := by
   constructor
   · intro k
     unfold numerator
@@ -284,9 +298,15 @@ theorem numerator_valid (n d M p q L X : Nat) (hp : 0 < p) (hq : 0 < q)
       rw [hlen] at ht
       exact ht
     have hj : n * weight B k.val ≤ cap n d := Nat.mul_le_mul_left _ (weight_le B k)
-    obtain ⟨t,ht⟩ := scalar M q X _ _ _ hq hm hx
-      (bounded n d L X _ hX hi) (bounded n d L X _ hX hj) hc
+    have h (i : Nat) (he : i ≤ cap n d) : X^(i+1) ≤ D :=
+      Nat.le_trans (Nat.pow_le_pow_right (by omega) (Nat.succ_le_succ he)) hD
+    obtain ⟨t,ht⟩ := scalar M q X _ _ _ hq hm hx (h _ hi) (h _ hj) hc
     exact ⟨t, Nat.le_trans ht (Nat.le_mul_of_pos_left _ hp)⟩
+
+theorem numerator_valid (n d M p q L X : Nat) (hp : 0 < p) (hq : 0 < q)
+    (hm : M ∣ X) (hx : 2*q ≤ X) (hX : X ≤ 2^L) :
+    Admissible n M p q (bits n d L) (numerator n X (2^bits n d L) : Table d) :=
+  large_denominator n d M p q _ X hp hq hm hx (bounded n d L X _ hX (Nat.le_refl _))
 
 def mainFactor (n X D : Nat) : Factor d where
   rows := fun _ i => ↑(X ^ weight (base n d) i.val)
@@ -321,11 +341,10 @@ theorem two_terms (n X D : Nat) (xs : List (Fin d)) (k : Fin d) :
   rw [Rat.intCast_natCast, Rat.natCast_add, Rat.natCast_mul]
   rfl
 
-theorem one_term (n L : Nat) (xs : List (Fin d)) (k : Fin d) :
-    (numerator n (2^L) (2^bits n d L) xs k : Rat) =
-      evaluate [mainFactor n (2^L) (2^bits n d L)] xs k := by
-  have hd : (2^L)^(n * weight (base n d) k.val) ∣ 2^bits n d L := by
-    rw [bits, Nat.pow_mul 2 L]
+theorem exact_power (n X : Nat) (xs : List (Fin d)) (k : Fin d) :
+    (numerator n X (X^(cap n d+1)) xs k : Rat) =
+      evaluate [mainFactor n X (X^(cap n d+1))] xs k := by
+  have hd : X^(n * weight (base n d) k.val) ∣ X^(cap n d+1) := by
     exact Nat.pow_dvd_pow _ (Nat.le_trans (Nat.mul_le_mul_left n (weight_le (base n d) k))
       (Nat.le_succ _))
   simp only [evaluate, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
@@ -333,6 +352,12 @@ theorem one_term (n L : Nat) (xs : List (Fin d)) (k : Fin d) :
   unfold numerator entry
   rw [Nat.mod_eq_zero_of_dvd hd, Nat.add_zero, Rat.intCast_natCast, Rat.natCast_mul]
   rfl
+
+theorem one_term (n L : Nat) (xs : List (Fin d)) (k : Fin d) :
+    (numerator n (2^L) (2^bits n d L) xs k : Rat) =
+      evaluate [mainFactor n (2^L) (2^bits n d L)] xs k := by
+  rw [bits, Nat.pow_mul]
+  exact exact_power n (2^L) xs k
 
 /-- 对任意阶数 n+1、标签数 d 和正有理容差 p/q < 1，最小秩恰为 1 或 2。 -/
 theorem exact_rank (n d M p q : Nat) (hn : 0 < n) (hd : 2 ≤ d)
