@@ -24,10 +24,10 @@ python check_precision.py
 cd precision
 lake exe cache get
 lake build
-lake env leanchecker -v ATG_OddModulus ATG_Tensor ATG_MixedBase BoundedRank PlaceBounds HeightGap SmallDenominators RatioBounds NearMinimum Tables Precision
+lake env leanchecker -v ATG_OddModulus ATG_Tensor ATG_MixedBase BoundedRank PlaceBounds HeightGap SmallDenominators RatioBounds NearMinimum Tables Precision Lattice Movement ShortSteps Bridge Profile SharpFamily DensePowers Terminal Rounding Lifetime Primitive SharpLoss Avoidance
 ```
 
-最后一条命令让 Lean 内核重新检查列出的 11 个模块。`#print axioms` 会列出主要结论使用的公理。八个结论都只依赖 `propext`、`Classical.choice`、`Quot.sound`。
+最后一条命令让 Lean 内核重新检查列出的 24 个模块。`#print axioms` 会列出主要结论使用的公理。本目录列出的 37 项检查都只依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 ### 定理与源码
 
@@ -44,4 +44,26 @@ lake env leanchecker -v ATG_OddModulus ATG_Tensor ATG_MixedBase BoundedRank Plac
 
 在 `ATG.Tensor.Within n d C M k b r` 中，人数是 $`n+1`$，每人可选 $`d`$ 个号码，模数为 $`M`$，误差上限为 $`2^{-k}`$。公共分母 $`D`$ 为正且整除 $`C^b`$。分子表由 $`r`$ 个有理外积相加得到。除以 $`D`$ 可以并入每项中同一位参与者的数值表，因此与题目中的表示等价。
 
-`GreatWave.SmallDenominators.Fits k a c` 记录 $`x=3^a/2^k`$ 和 $`y=3^c/2^k`$ 的大小与三条余数条件。从三人问题到这个整数模型的化简见[题解](../precision.md)。上表的形式化范围不包括 Python 枚举的最小值、[精度档的长期比例](limits.md#能省的精度档占多少)和[三条书面估计](estimates.md)。
+`GreatWave.SmallDenominators.Fits k a c` 记录 $`x=3^a/2^k`$ 和 $`y=3^c/2^k`$ 的大小与三条余数条件。从三人问题到这个整数模型的化简见[题解](../precision.md)。以上形式化范围不包括 Python 枚举的最小值、[精度档的长期比例](limits.md#能省的精度档占多少)和[三条书面估计](estimates.md)。
+
+### 模数 7 的增长问题
+
+[三人问题的后续研究](../growth.md)把同一族的表放在一起研究。下表列出了相关形式化结果。
+
+| 文件 | 检查的内容 |
+| --- | --- |
+| [Lattice.lean](Lattice.lean) | `triangle_iff` 把原题化为三个合格格点，`scan_iff` 给出枚举所用的整数条件。`rigid_multiples` 和 `halve_pair` 处理小幅移动和两个比值同时减半 |
+| [Movement.lean](Movement.lean) | `jump_before` 和 `infinitely_many_jumps` 证明逐档任取一个合格点时，指数必定无穷多次大幅改变 |
+| [ShortSteps.lean](ShortSteps.lean) | `short_steps` 逐一证明中间乘数、分母整除和大小条件 |
+| [Bridge.lean](Bridge.lean) | `interpolate` 构造中间精度的三个比值，`budget_step` 把它们变回原始的三张表 |
+| [Profile.lean](Profile.lean) | `Profile.Has.step` 证明同一族若能多做到两位，增加一位时所需预算至多增加 3 |
+| [SharpFamily.lean](SharpFamily.lean) | `family_exact` 证明指定解族的三档最低预算恰为 143、146、147，第四档起无解 |
+| [DensePowers.lean](DensePowers.lean) | `dense_powers` 在正有理数开区间中找出幂比，两个指数可同时任意大 |
+| [Terminal.lean](Terminal.lean) | `any_last_jump` 证明指定档位和非负整数涨幅后，存在恰好在该处达到末档且涨幅符合要求的解族 |
+| [Rounding.lean](Rounding.lean) | `round_free` 和 `round_constrained` 把两个有理数乘数换成只含素因子 2 和 3 的正整数 |
+| [Lifetime.lean](Lifetime.lean) | `Basis.necessary`、`Basis.recover` 和 `Basis.sufficient` 证明放宽后的精度判据、恢复整数解的三个界和至多损失一位的推论 |
+| [Primitive.lean](Primitive.lean) | `normalized_iff` 把原题与标准化后的解族联系起来。`estimate_of_within`、`within_of_estimate` 证明只用第一档的解估计后续预算的两个方向 |
+| [SharpLoss.lean](SharpLoss.lean) | `miss_free`、`miss_even`、`miss_odd` 证明恢复整数限制时的三个倍数均不可减小 |
+| [Avoidance.lean](Avoidance.lean) | `Process.avoidance` 证明[高预算档位分析](../growth/peaks.md)中第 3.1 节用到的有限概率不等式。样本、上界和权重都可以用有限前缀和有理数表示 |
+
+[整数穷举与数据](../growth/README.md)单独复算。Lean 检查了判断格点是否合格所用的算术等价关系。枚举程序本身和最小值数据由计算检验。关于实数模数的增长率、尾部概率与例外集合维数，除了上表说明的概率不等式，使用书面证明。
