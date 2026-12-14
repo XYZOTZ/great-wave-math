@@ -28,6 +28,17 @@ python constant.py
 
 本表每个点 $`(i,j)`$ 表示 $`2^i/3^j`$ 和倒数。根目录的 [check_precision.py](../check_precision.py) 使用带符号的指数向量，直接给出原题中的两个大比值。两种记法的转换见[格点表示](../growth.md#从三张表到三个格点)。
 
+## 预算恰好增加多少
+
+在仓库根目录运行
+
+```sh
+python -m growth.increments --check
+python -m growth.increments --bits 34 --last 8
+```
+
+[increments.py](increments.py) 计算[每种固定增量的长期比例](increments.md)，表中数字用上下界确定。第一条命令对 9,984 组参数直接枚举两档的全部可行分配。第二条命令计算增量从 0 到 8 的各项，以及更大固定增量的比例之和。
+
 ## 指定各次幂的精度
 
 以下命令从仓库根目录运行，使用同一个 `gmpy2` 环境。
@@ -44,7 +55,7 @@ python -m growth.lamps
 
 - [powers.py](powers.py) 构造一个数，依次指定各次幂最后能通过的档位与误差方向。`--check` 另做两个完整周期的独立枚举。[一般定理](powers.md)给出构造和计数的证明。
 - [square.py](square.py) 求出[第 8 档与第 2027 档的两个最小分母](square.md)。加上 `--exponents` 会输出表内五行的完整分子指数，与 [SquareWitness.lean](../precision/SquareWitness.lean) 中的一致。
-- [denominators.py](denominators.py) 计算[原数和平方最后合格档位分别为 $`k,\ell`$](denominators.md)时的最小既约分母。可以替换两个正整数。`--example` 给出一个具体分子，`--check` 核对小范围完整枚举和 15,150 组余差。
+- [denominators.py](denominators.py) 计算[原数和平方各自指定精度](denominators.md)时的最小既约分母。可以替换两个正整数。`--example` 给出一个具体分子，`--check` 核对小范围完整枚举和 15,150 组余差。
 - [formula.py](formula.py) 使用整数计算检验[直接公式](formula.md)所用的 347 条对数界、24,774 组有限情形及适用范围外的一个反例。
 - [lamps.py](lamps.py) 用一个数的前 2027 次幂记录环城 0 号灯的连续读数，读回误差符号后用二元线性方程还原整座环城。
 
