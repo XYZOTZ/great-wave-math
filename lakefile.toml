@@ -4,4 +4,4 @@ defaultTargets = ["GreatWave"]
 
 [[lean_lib]]
 name = "GreatWave"
-roots = ["ATG_OddModulus", "ATG_Tensor", "ATG_MixedBase", "Ring2027Verified"]
+roots = ["ATG_OddModulus", "ATG_Tensor", "ATG_MixedBase", "ATG_Three", "Ring2027Verified"]

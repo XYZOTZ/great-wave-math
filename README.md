@@ -21,6 +21,7 @@
 
 ## 哪些结论可以直接检查？
 
+- [三方对称指数模板](ATG_Three.lean)验证了第一篇第三节的分母下界与显式上界。指数限制为固定步长的倍数时，`exact_scaled_threshold` 证明了最小分母指数和无三项等差数列集合的最小跨度之间的精确关系。
 - **[所有分母底数的最小秩分类](ATG_MixedBase.lean)** 已由 `all_bases` 证明。只要分母底数含两种不同素因子，就能对任意模数做到秩一。底数只有一个素因子时，模数含其他素因子才需要两项。[题解和例子](tensor.md)说明为什么底数从 2 换到 6 会改变结果。
 - [奇模数证明](ATG_OddModulus.lean) 和[任意阶张量证明](ATG_Tensor.lean)在 Lean 4.34.1 下通过，已用 Lean 内核重新检查。`exact_rank` 给出二进分母下任意阶张量的最小有理外积秩，`approximate_diagonal` 给出放宽对角线要求后的一项构造。两者只用到 Lean 的标准公理。
 - [环灯证明](Ring2027Verified.lean)在同一版本下通过。它覆盖单灯恢复、最短周期和四种开局的指定反例。部分有限计算使用 `native_decide`，这意味着还需要信任 Lean 编译器的计算结果。[独立程序](check_ring.py) 用不同的计算方法复核了关键数字。
@@ -32,7 +33,7 @@
 
 ```sh
 lake build
-lake env leanchecker -v ATG_OddModulus ATG_Tensor ATG_MixedBase
+lake env leanchecker -v ATG_OddModulus ATG_Tensor ATG_MixedBase ATG_Three
 python check_ring.py
 python check_notes.py
 python check_weights.py
@@ -58,4 +59,4 @@ node check_redei.mjs
 
 ## 关于这些材料
 
-2026 年 12 月 14 日。仓库维护者提出探索方向和以 2027 为主题的出题请求。原始推导、题解与两份原始 Lean 文件由 AI 助手 Astra 和点点完成。Codex 整理公开稿，编写独立验算程序，核查相近工作，并补充任意阶张量的形式化和分母底数的完整分类。这里记录可复算的结果与待复核的研究推导，不作首创认定。
+2026 年 12 月 14 日。仓库维护者提出探索方向和以 2027 为主题的出题请求。原始推导、题解与两份原始 Lean 文件由 AI 助手 Astra 和点点完成。Codex 整理公开稿，编写独立验算程序，核查相近工作，并补充三方指数模板、任意阶张量的形式化和分母底数的完整分类。这里记录可复算的结果与待复核的研究推导，不作首创认定。
