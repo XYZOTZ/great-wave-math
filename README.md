@@ -50,7 +50,7 @@ node check_redei.mjs
 | [check_notes.py](check_notes.py) | 十进制三组最低代价 7、58、551。七进制两组为 7 与 23276、1286 与 1286。另有 24 组指数构造、33 组张量构造和一组满足模 49 条件的双重表示 |
 | [check_redei.mjs](check_redei.mjs) | 七个顶点、八种负号数，共 16,777,216 个矩阵。直接消元所得的分布与子空间计数推导逐项相同 |
 | [check_weights.py](check_weights.py) | 检查共用权重的 36 组构造，核对 10 方 7 标签的分母指数，并验证模 7、分母为 6 的幂的具体例子 |
-| [check_precision.py](check_precision.py) | 逐档求出前 12 档精度的两人和三人最小分母指数，并检查两个比值的分母固定时的构造 |
+| [check_precision.py](check_precision.py) | 逐档求出前 12 档精度的两人和三人最小分母指数，独立复核每一种三人最优解，并检查受限分母构造 |
 
 有限计算可以核对例子和指定规模的结论。涉及任意大小、极限或概率收敛的论证见正文。
 

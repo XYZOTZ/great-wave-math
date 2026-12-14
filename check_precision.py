@@ -1,6 +1,6 @@
 from bisect import bisect_left
 from fractions import Fraction
-from itertools import combinations_with_replacement, product
+from itertools import combinations_with_replacement, permutations, product
 
 
 def radius(v):
@@ -42,16 +42,21 @@ def candidates(k, limit):
                     residue -= mod
 
 
-def best_pair(vectors):
-    # 三人取值为 x、y、1/(xy) 和各自的倒数。允许前两人使用同一张表。
-    found = None
+def best_pairs(vectors):
+    # 交换两人不改变解，允许两人使用同一张表。
+    best = None
+    pairs = []
     for u, v in combinations_with_replacement(sorted(vectors), 2):
         w = (u[0] + v[0], u[1] + v[1])
-        if w in vectors:
-            choice = (max(radius(u), radius(v), radius(w)), u, v)
-            if found is None or choice < found:
-                found = choice
-    return found
+        if w not in vectors:
+            continue
+        cost = max(radius(u), radius(v), radius(w))
+        if best is None or cost < best:
+            best = cost
+            pairs = []
+        if cost == best:
+            pairs.append((u, v))
+    return best, pairs
 
 
 def check_entries(k, b, u, v):
@@ -72,13 +77,13 @@ def solve(k):
     limit = 8
     while True:
         vectors = set(candidates(k, limit))
-        triple = best_pair(vectors)
-        if triple is not None:
-            b, u, v = triple
+        b, pairs = best_pairs(vectors)
+        if pairs:
             _, single = min((radius(t), t) for t in vectors)
             assert admissible(single, k)
-            check_entries(k, b, u, v)
-            return radius(single), single, b, u, v
+            for u, v in pairs:
+                check_entries(k, b, u, v)
+            return radius(single), single, b, pairs
         limit *= 2
 
 
@@ -89,23 +94,44 @@ def check_small():
         assert {v for v in grid if admissible(v, k)} == set(candidates(k, 20))
 
 
-def check_transition(results):
-    # 直接做整数除法，保留比值的两个方向。三个比值相乘为 1 等价于指数之和为零。
-    cap = 420
-    sets = {k: set() for k in (8, 9, 10)}
-    for i, j in product(range(1, cap+1), repeat=2):
-        num, den = sorted((2**i, 3**j), reverse=True)
-        residue = num % (7*den)
-        gap = min(residue, 7*den - residue)
-        for k, vectors in sets.items():
-            if den << k <= num and gap << k <= den:
-                vectors.update(((i, -j), (-i, j)))
-    for k, vectors in sets.items():
-        best = min(max(radius(u), radius(v), radius(w))
-                   for u, v in product(vectors, repeat=2)
-                   if (w := (-u[0]-v[0], -u[1]-v[1])) in vectors)
-        assert min(map(radius, vectors)) == results[k][0]
-        assert best == results[k][2]
+def by_digits(k, bound):
+    # 直接做除法。每增加一位分母，就从商的末尾取出一个数字并更新余数。
+    q = 2**k
+    for p, base in [(2, 3), (3, 2)]:
+        num = 1
+        for i in range(1, bound + 1):
+            num *= p
+            quotient, rem, den = num, 0, 1
+            for j in range(1, bound + 1):
+                quotient, digit = divmod(quotient, base)
+                if quotient < q:
+                    break
+                rem += digit * den
+                den *= base
+                m = quotient % 7
+                if (m == 0 and rem*q <= den) or (m == 6 and (den-rem)*q <= den):
+                    yield (i, -j) if p == 2 else (-j, i)
+
+
+def negate(v):
+    return -v[0], -v[1]
+
+
+def check_all(k, b2, single, b3, pairs):
+    # 枚举两个方向的所有比值。用三个指数对之和为零直接求解，保留排列和重复项。
+    positive = set(by_digits(k, b3))
+    assert single in positive and min(map(radius, positive)) == b2
+    vectors = positive | {negate(v) for v in positive}
+    actual = {(u, v, w) for u, v in product(vectors, repeat=2)
+              if (w := (-u[0]-v[0], -u[1]-v[1])) in vectors}
+    assert min(max(map(radius, row)) for row in actual) == b3
+
+    expected = set()
+    for u, v in pairs:
+        w = (-u[0]-v[0], -u[1]-v[1])
+        expected.update(permutations((u, v, w)))
+        expected.update(permutations((negate(u), negate(v), negate(w))))
+    assert actual == expected
 
 
 def check_restricted(k):
@@ -143,14 +169,13 @@ def check_near(k):
 
 if __name__ == "__main__":
     check_small()
-    results = {}
-    print("k  b2  vector  b3  first  second  fixed-denominator b3")
+    print("k  b2  vector  b3  first  second  classes  fixed-denominator b3")
     for k in range(1, 13):
-        results[k] = solve(k)
+        b2, single, b3, pairs = solve(k)
+        check_all(k, b2, single, b3, pairs)
         fixed, relaxed = check_near(k)
-        assert results[k][2] <= relaxed <= fixed
-        print(k, *results[k], fixed, flush=True)
-    check_transition(results)
+        assert b3 <= relaxed <= fixed
+        print(k, b2, single, b3, *pairs[0], len(pairs), fixed, flush=True)
     changes = [(k, fixed, relaxed) for k in range(2, 101)
                for fixed, relaxed in [check_near(k)] if relaxed < fixed]
     print("k, fixed, up to four times the minimum (strict improvements through k=100)")
