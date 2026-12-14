@@ -72,10 +72,14 @@ def check_tensors():
             else:
                 assert z >= q or z <= -lam
 
+    cases = []
     for m, d, modulus in product(range(2, 6), (2, 3), (7, 14, 21, 49)):
         x = 32 * modulus
         width = d ** (m - 1)
-        den = 1 << (2 * x ** width).bit_length()
+        cases.append((m, d, modulus, x, (2 * x ** width).bit_length()))
+    cases.append((3, 3, 49, 1666, 100))
+    for m, d, modulus, x, b in cases:
+        den = 1 << b
         worst = 0
         for indices in product(range(d), repeat=m):
             i = sum(v * d ** j for j, v in enumerate(indices[:-1]))
@@ -90,9 +94,11 @@ def check_tensors():
                 worst = max(worst, abs(numerator - multiple * den))
         assert x * worst * 2 <= 3 * den
         if (m, d, modulus) == (3, 3, 49):
-            print("tensor", m, d, modulus, "x", x, "b", den.bit_length() - 1,
-                  "maximum error", float(Fraction(worst, den)))
-    print("24 exponent tests and 32 dyadic constructions passed")
+            expected = {(1568, 97): 757036, (1666, 100): 643212}
+            error = Fraction(worst, den)
+            assert round(error * 10**9) == expected[x, b]
+            print("tensor", m, d, modulus, "x", x, "b", b, "maximum error", float(error))
+    print("24 exponent tests and", len(cases), "dyadic constructions passed")
 
 
 def check_collision():
