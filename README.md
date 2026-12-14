@@ -8,6 +8,8 @@
 
 [从环灯题开始读](ring-2027.md) · [第一篇研究笔记](notes-1.md) · [第二篇研究笔记](notes-2.md) · [张量秩与分母底数](tensor.md)
 
+**[少用一项，分母要多大？](precision.md)** 三人各选 0 或 1。模数取 7，公共分母取 $`6^b`$。只用一组查表乘积就能把误差压到任意小，但当误差要求为 $`2^{-k}`$ 时，最小的 $`b`$ 最终会超过 $`k`$ 的任何固定倍数。第 12 档精度的最小指数为 **3282**。
+
 ## 四条研究线索
 
 | 问题 | 第一篇 | 第二篇 |
@@ -21,6 +23,7 @@
 
 ## 哪些结论可以直接检查？
 
+- [分母指数的分类](precision/Precision.lean)由 `linear_budget_iff` 证明。人数和可选号码数各自固定且都至少为 2 时，允许两项总能让分母指数至多线性增长。只用一项时，充要条件是模数整除分母底数的某个幂。[证明目录](precision/README.md)列出一般定理、受限问题和整数枚举的检查范围。
 - [三方对称指数模板](ATG_Three.lean)验证了第一篇第三节的分母下界与显式上界。指数限制为固定步长的倍数时，`exact_scaled_threshold` 证明了最小分母指数和无三项等差数列集合的最小跨度之间的精确关系。
 - **[所有分母底数的最小秩分类](ATG_MixedBase.lean)** 已由 `all_bases` 证明。只要分母底数含两种不同素因子，就能对任意模数做到秩一。底数只有一个素因子时，模数含其他素因子才需要两项。[题解和例子](tensor.md)说明为什么底数从 2 换到 6 会改变结果。
 - [奇模数证明](ATG_OddModulus.lean) 和[任意阶张量证明](ATG_Tensor.lean)在 Lean 4.34.1 下通过，已用 Lean 内核重新检查。`exact_rank` 给出二进分母下任意阶张量的最小有理外积秩，`approximate_diagonal` 给出放宽对角线要求后的一项构造。两者只用到 Lean 的标准公理。
@@ -29,7 +32,7 @@
 
 ## 在本机复算
 
-使用 [Lean 4.34.1](https://github.com/leanprover/lean4/releases/tag/v4.34.1)、Python 3.10 以上和 Node.js 18 以上。Lean 源码只依赖本仓库和标准库，Python 和 JavaScript 脚本也只用内置模块。在仓库目录中执行以下命令。
+根目录的五份 Lean 源码使用 [Lean 4.34.1](https://github.com/leanprover/lean4/releases/tag/v4.34.1)，只依赖本仓库和标准库。[分母指数证明](precision/README.md)使用独立的 Lean 4.37.0-rc2 项目和数学库。所有脚本只用 Python 3.10 以上或 Node.js 18 以上的内置模块。在仓库根目录执行以下命令。
 
 ```sh
 lake build
@@ -37,6 +40,7 @@ lake env leanchecker -v ATG_OddModulus ATG_Tensor ATG_MixedBase ATG_Three
 python check_ring.py
 python check_notes.py
 python check_weights.py
+python check_precision.py
 node check_redei.mjs
 ```
 
@@ -46,6 +50,7 @@ node check_redei.mjs
 | [check_notes.py](check_notes.py) | 十进制三组最低代价 7、58、551。七进制两组为 7 与 23276、1286 与 1286。另有 24 组指数构造、33 组张量构造和一组满足模 49 条件的双重表示 |
 | [check_redei.mjs](check_redei.mjs) | 七个顶点、八种负号数，共 16,777,216 个矩阵。直接消元所得的分布与子空间计数推导逐项相同 |
 | [check_weights.py](check_weights.py) | 检查共用权重的 36 组构造，核对 10 方 7 标签的分母指数，并验证模 7、分母为 6 的幂的具体例子 |
+| [check_precision.py](check_precision.py) | 逐档求出前 12 档精度的两人和三人最小分母指数，并检查两个比值的分母固定时的构造 |
 
 有限计算可以核对例子和指定规模的结论。涉及任意大小、极限或概率收敛的论证见正文。
 
@@ -59,4 +64,4 @@ node check_redei.mjs
 
 ## 关于这些材料
 
-2026 年 12 月 14 日。仓库维护者提出探索方向和以 2027 为主题的出题请求。原始推导、题解与两份原始 Lean 文件由 AI 助手 Astra 和点点完成。Codex 整理公开稿，编写独立验算程序，核查相近工作，并补充三方指数模板、任意阶张量的形式化和分母底数的完整分类。这里记录可复算的结果与待复核的研究推导，不作首创认定。
+2026 年 12 月 14 日。仓库维护者提出探索方向和以 2027 为主题的出题请求。原始推导、题解与两份原始 Lean 文件由 AI 助手 Astra 和点点完成。Codex 整理公开稿，编写独立验算程序，核查相近工作，并补充三方指数模板、任意阶张量的形式化和分母底数的完整分类。后续的分母指数问题、证明和复算程序也由 Codex 完成。这里记录可复算的结果与待复核的研究推导，不作首创认定。

@@ -1,0 +1,16 @@
+name = "GreatWavePrecision"
+defaultTargets = ["Precision"]
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "b8a530d2d3fb062f4c05a3e895534b31f477cb63"
+
+[[lean_lib]]
+name = "TensorSources"
+srcDir = ".."
+roots = ["ATG_OddModulus", "ATG_Tensor", "ATG_MixedBase"]
+
+[[lean_lib]]
+name = "Precision"
+roots = ["PlaceBounds", "HeightGap", "BoundedRank", "Precision", "SmallDenominators", "RatioBounds", "NearMinimum", "Tables"]
