@@ -13,4 +13,4 @@ roots = ["ATG_OddModulus", "ATG_Tensor", "ATG_MixedBase"]
 
 [[lean_lib]]
 name = "Precision"
-roots = ["PlaceBounds", "HeightGap", "BoundedRank", "Precision", "SmallDenominators", "RatioBounds", "NearMinimum", "Tables"]
+roots = ["PlaceBounds", "HeightGap", "BoundedRank", "Precision", "SmallDenominators", "RatioBounds", "NearMinimum", "Tables", "Lattice", "Movement", "ShortSteps", "Bridge", "Profile", "SharpFamily", "DensePowers", "Terminal", "Rounding", "Lifetime", "Primitive", "SharpLoss", "Avoidance"]

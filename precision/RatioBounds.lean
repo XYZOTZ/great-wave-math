@@ -67,22 +67,28 @@ private theorem pos_factor (h : A = p^a) (ha : 1 < A) : p ∣ A := by
   rw [h]
   exact dvd_pow_self _ this
 
+/-- 大于 1 且互素的两个 6 的幂的因子，分别是两种素数的幂。 -/
+theorem reduced_powers (hc : A.Coprime B) (hna : A ∣ 6^b) (hnb : B ∣ 6^b)
+    (hA : 1 < A) (hB : 1 < B) :
+    (∃ a u : ℕ, A = 3^a ∧ B = 2^u) ∨ (∃ a u : ℕ, A = 2^a ∧ B = 3^u) := by
+  by_cases he : 2 ∣ B
+  · have h2 := Nat.Coprime.coprime_dvd_right he hc
+    obtain ⟨a,ha⟩ := single_power hna (by decide : 6 = 3*2) (by decide) h2
+    have h3 := Nat.Coprime.coprime_dvd_right (pos_factor ha (by omega)) hc.symm
+    obtain ⟨u,hu⟩ := single_power hnb (by decide : 6 = 2*3) (by decide) h3
+    exact Or.inl ⟨a,u,ha,hu⟩
+  · have h2 := (Nat.prime_two.coprime_iff_not_dvd.mpr he).symm
+    obtain ⟨u,hu⟩ := single_power hnb (by decide : 6 = 3*2) (by decide) h2
+    have h3 := Nat.Coprime.coprime_dvd_right (pos_factor hu (by omega)) hc
+    obtain ⟨a,ha⟩ := single_power hna (by decide : 6 = 2*3) (by decide) h3
+    exact Or.inr ⟨a,u,ha,hu⟩
+
 /-- 分子和分母都是大于 1 的数，且是两个不同素数的幂。 -/
 theorem Ratio.powers (h : Ratio Q b A B) (hQ : 4 ≤ Q) :
     (∃ a u : ℕ, A = 3^a ∧ B = 2^u) ∨ (∃ a u : ℕ, A = 2^a ∧ B = 3^u) := by
   have hB := h.close.lower
   have hA := (Nat.le_mul_of_pos_right Q (by omega : 0 < B)).trans h.large
-  by_cases he : 2 ∣ B
-  · have h2 := Nat.Coprime.coprime_dvd_right he h.reduced
-    obtain ⟨a,ha⟩ := single_power h.num (by decide : 6 = 3*2) (by decide) h2
-    have h3 := Nat.Coprime.coprime_dvd_right (pos_factor ha (by omega)) h.reduced.symm
-    obtain ⟨u,hu⟩ := single_power h.den (by decide : 6 = 2*3) (by decide) h3
-    exact Or.inl ⟨a,u,ha,hu⟩
-  · have h2 := (Nat.prime_two.coprime_iff_not_dvd.mpr he).symm
-    obtain ⟨u,hu⟩ := single_power h.den (by decide : 6 = 3*2) (by decide) h2
-    have h3 := Nat.Coprime.coprime_dvd_right (pos_factor hu (by omega)) h.reduced
-    obtain ⟨a,ha⟩ := single_power h.num (by decide : 6 = 2*3) (by decide) h3
-    exact Or.inr ⟨a,u,ha,hu⟩
+  exact reduced_powers h.reduced h.num h.den (by omega) (by omega)
 
 private theorem cross_dvd (hp : 1 < p) (h : Ratio Q b (p^a) B)
     (hd : D ≤ 4*Q) (e : D = p^v) (hQ : 4 ≤ Q) : D ∣ p^a := by
