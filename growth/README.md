@@ -28,6 +28,21 @@ python constant.py
 
 本表每个点 $`(i,j)`$ 表示 $`2^i/3^j`$ 和倒数。根目录的 [check_precision.py](../check_precision.py) 使用带符号的指数向量，直接给出原题中的两个大比值。两种记法的转换见[格点表示](../growth.md#从三张表到三个格点)。
 
+## 指定各次幂的精度
+
+以下命令从仓库根目录运行，使用同一个 `gmpy2` 环境。
+
+```sh
+python growth/powers.py 8 -2027
+python growth/powers.py --check
+python growth/square.py --exponents
+python -m growth.lamps
+```
+
+- [powers.py](powers.py) 构造一个数，依次指定各次幂最后能通过的档位与误差方向。`--check` 另做两个完整周期的独立枚举。[一般定理](powers.md)给出构造和计数的证明。
+- [square.py](square.py) 求出[第 8 档与第 2027 档的两个最小分母](square.md)。加上 `--exponents` 会输出表内五行的完整分子指数，与 [SquareWitness.lean](../precision/SquareWitness.lean) 中的一致。
+- [lamps.py](lamps.py) 用一个数的前 2027 次幂记录环城 0 号灯的连续读数，读回误差符号后用二元线性方程还原整座环城。
+
 ## 排除更小的预算
 
 完整枚举使用 Linux、带 AVX2 指令集的 x86-64 处理器、64 位 GMP、支持 C++20 与 OpenMP 的 GCC 和上述 Python 环境。OpenMP 用于多线程，GMP 用于精确的大整数运算。在装有编译器、GMP 开发库的环境中，从本目录执行
