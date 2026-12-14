@@ -1,0 +1,7 @@
+name = "great-wave-math"
+version = "1.0.0"
+defaultTargets = ["GreatWave"]
+
+[[lean_lib]]
+name = "GreatWave"
+roots = ["ATG_OddModulus", "ATG_Tensor", "Ring2027Verified"]

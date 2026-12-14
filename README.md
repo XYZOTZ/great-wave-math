@@ -6,7 +6,7 @@
 
 答案是 **2027 拍**。如果已知开局亮灯数为偶数，可以少看一拍。除了全亮和全灭，单盏灯的最短正周期和整座城一样，都是 **6081 拍**。
 
-[从环灯题开始读](ring-2027.md) · [第一篇研究笔记](notes-1.md) · [第二篇研究笔记](notes-2.md)
+[从环灯题开始读](ring-2027.md) · [第一篇研究笔记](notes-1.md) · [第二篇研究笔记](notes-2.md) · [张量秩与分母底数](tensor.md)
 
 ## 四条研究线索
 
@@ -21,19 +21,20 @@
 
 ## 哪些结论可以直接检查？
 
-- [奇模数证明](ATG_OddModulus.lean)在 Lean 4.34.1 下通过。它证明二阶子式遇到奇因子时的矛盾、模 7 的特例，以及任意大小矩阵的两项构造。三项结果只用到 Lean 的标准公理。多方张量的推广见第二篇的书面证明。
+- [奇模数证明](ATG_OddModulus.lean) 和[任意阶张量证明](ATG_Tensor.lean)在 Lean 4.34.1 下通过，已用 Lean 内核重新检查。`exact_rank` 给出二进分母下任意阶张量的最小有理外积秩，`approximate_diagonal` 给出放宽对角线要求后的一项构造。两者只用到 Lean 的标准公理。
 - [环灯证明](Ring2027Verified.lean)在同一版本下通过。它覆盖单灯恢复、最短周期和四种开局的指定反例。部分有限计算使用 `native_decide`，这意味着还需要信任 Lean 编译器的计算结果。[独立程序](check_ring.py) 用不同的计算方法复核了关键数字。
 - 两篇笔记中的一般数论推导仍待同行审阅。数字窗口使用[曲线周期子空间定理和相关独立性结果](https://github.com/openai/math/blob/main/lean/docs/382.md)，类群部分使用[狄利克雷广义黎曼猜想](https://math.mit.edu/~drew/erh/)，满幂数部分使用[截断 Vojta 不等式](https://math.mit.edu/~drew/vojta/)。这些链接说明所用前提的来源和检查范围。笔记的新推导需要单独判断。
 
 ## 在本机复算
 
-使用 [Lean 4.34.1](https://github.com/leanprover/lean4/releases/tag/v4.34.1)、Python 3.10 以上和 Node.js 18 以上。两个 Lean 文件只导入标准库，Python 和 JavaScript 脚本也只用内置模块。在仓库目录中执行以下命令。
+使用 [Lean 4.34.1](https://github.com/leanprover/lean4/releases/tag/v4.34.1)、Python 3.10 以上和 Node.js 18 以上。Lean 源码只依赖本仓库和标准库，Python 和 JavaScript 脚本也只用内置模块。在仓库目录中执行以下命令。
 
 ```sh
-lean -t 0 ATG_OddModulus.lean
-lean -t 0 Ring2027Verified.lean
+lake build
+lake env leanchecker -v ATG_OddModulus ATG_Tensor
 python check_ring.py
 python check_notes.py
+python check_weights.py
 node check_redei.mjs
 ```
 
@@ -42,6 +43,7 @@ node check_redei.mjs
 | [check_ring.py](check_ring.py) | 单灯观测秩 2027，两个短周期差分的秩均为 2026。特殊的 1013 个位置在偶数开局上只提供 2024 个独立条件。加上 `--sites` 可列出 778 个位置 |
 | [check_notes.py](check_notes.py) | 十进制三组最低代价 7、58、551。七进制两组为 7 与 23276、1286 与 1286。另有 24 组指数构造、32 组张量构造和一组满足模 49 条件的双重表示 |
 | [check_redei.mjs](check_redei.mjs) | 七个顶点、八种负号数，共 16,777,216 个矩阵。直接消元所得的分布与子空间计数推导逐项相同 |
+| [check_weights.py](check_weights.py) | 检查共用权重的 36 组构造，核对 10 方 7 标签的分母指数，并验证模 7、分母为 6 的幂的具体例子 |
 
 有限计算可以核对例子和指定规模的结论。涉及任意大小、极限或概率收敛的论证见正文。
 
@@ -55,4 +57,4 @@ node check_redei.mjs
 
 ## 关于这些材料
 
-2026 年 12 月 14 日。仓库维护者提出探索方向和以 2027 为主题的出题请求。原始推导、题解与 Lean 文件由 AI 助手 Astra 和点点完成。Codex 整理公开稿，复跑 Lean，编写独立验算程序并核查相近工作。这里记录可复算的结果与待复核的研究推导，不作首创认定。
+2026 年 12 月 14 日。仓库维护者提出探索方向和以 2027 为主题的出题请求。原始推导、题解与两份原始 Lean 文件由 AI 助手 Astra 和点点完成。Codex 整理公开稿，编写独立验算程序，核查相近工作，并补充任意阶张量的形式化和分母底数的讨论。这里记录可复算的结果与待复核的研究推导，不作首创认定。
