@@ -1,6 +1,6 @@
 # 原数恰好通过第 8 档，平方能否恰好通过第 2027 档？
 
-[任意幂次的构造](powers.md) · [三人问题](../growth.md) · [Lean 定理](../precision/Square2027.lean) · [独立复算](square.py)
+[任意幂次的构造](powers.md) · [一般档位的最小分母](denominators.md) · [三人问题](../growth.md) · [Lean 定理](../precision/Square2027.lean) · [独立复算](square.py)
 
 选一个大于 1 的有理数 $`x=z/D`$。分数已约到最简，分子和分母只允许有 2 和 3 两种素因子。一个数离最近的 7 的整数倍至多 $`2^{-k}`$，就算通过第 $`k`$ 档。
 

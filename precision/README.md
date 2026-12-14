@@ -24,10 +24,10 @@ python check_precision.py
 cd precision
 lake exe cache get
 lake build
-lake env leanchecker -v ATG_OddModulus ATG_Tensor ATG_MixedBase BoundedRank PlaceBounds HeightGap SmallDenominators RatioBounds NearMinimum Tables Precision Lattice Movement ShortSteps Bridge Profile SharpFamily DensePowers Terminal Rounding Lifetime Primitive SharpLoss Avoidance Powers SquareSearch SquareCases SquareWitness Square2027
+lake env leanchecker -v ATG_OddModulus ATG_Tensor ATG_MixedBase BoundedRank PlaceBounds HeightGap SmallDenominators RatioBounds NearMinimum Tables Precision Lattice Movement ShortSteps Bridge Profile SharpFamily DensePowers Terminal Rounding Lifetime Primitive SharpLoss Avoidance Powers SquareSearch SquareCases SquareWitness Square2027 SquareLift
 ```
 
-最后一条命令让 Lean 内核重新检查列出的 29 个模块。`#print axioms` 会列出主要结论使用的公理。本目录列出的 46 项检查都只依赖 `propext`、`Classical.choice`、`Quot.sound`。
+最后一条命令让 Lean 内核重新检查列出的 30 个模块。`#print axioms` 会列出主要结论使用的公理。本目录列出的 48 项检查都只依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 ### 定理与源码
 
@@ -68,5 +68,6 @@ lake env leanchecker -v ATG_OddModulus ATG_Tensor ATG_MixedBase BoundedRank Plac
 | [Powers.lean](Powers.lean) | `reachable_iff` 判定允许改变指数时能达到哪些余数，`prescribe` 和 `prescribe_errors` 证明有限多个幂的区间和有符号档位都可以单独指定 |
 | [SquareSearch.lean](SquareSearch.lean)、[SquareCases.lean](SquareCases.lean) | `unique_root` 和 `sound` 证明从平方余差恢复原数余数的唯一性和枚举的充分性。`checked_two` 与 `checked_three` 由内核算完所有需要检查的分母 |
 | [SquareWitness.lean](SquareWitness.lean)、[Square2027.lean](Square2027.lean) | 验证五个具体例子，并由 `all_residues`、`minimum`、`exact_minimum` 证明平方问题的完整余差清单和两个最小分母 |
+| [SquareLift.lean](SquareLift.lean) | `pair_two`、`pair_three` 证明原数和平方的两个同余式有公共分子指数的充要条件。指数的下限可任意指定 |
 
-[前 30 档的整数穷举与数据](../growth/README.md)单独复算。Lean 检查了判断格点是否合格所用的算术等价关系。这 30 档的最小值由计算检验。[第 8 档与第 2027 档的平方问题](../growth/square.md)包括有限枚举在内都经过了 Lean 内核检查。关于实数模数的增长率、尾部概率与例外集合维数，除了上表说明的概率不等式，使用书面证明。
+[前 30 档的整数穷举与数据](../growth/README.md)单独复算。Lean 检查了判断格点是否合格所用的算术等价关系。这 30 档的最小值由计算检验。[第 8 档与第 2027 档的平方问题](../growth/square.md)包括有限枚举在内都经过了 Lean 内核检查。[一般档位的最小分母公式](../growth/formula.md)使用书面证明和程序检验。关于实数模数的增长率、尾部概率与例外集合维数，除了上表说明的概率不等式，使用书面证明。

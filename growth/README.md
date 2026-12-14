@@ -36,11 +36,16 @@ python constant.py
 python growth/powers.py 8 -2027
 python growth/powers.py --check
 python growth/square.py --exponents
+python -m growth.denominators 8 2027 --example
+python -m growth.denominators --check
+python -m growth.formula
 python -m growth.lamps
 ```
 
 - [powers.py](powers.py) 构造一个数，依次指定各次幂最后能通过的档位与误差方向。`--check` 另做两个完整周期的独立枚举。[一般定理](powers.md)给出构造和计数的证明。
 - [square.py](square.py) 求出[第 8 档与第 2027 档的两个最小分母](square.md)。加上 `--exponents` 会输出表内五行的完整分子指数，与 [SquareWitness.lean](../precision/SquareWitness.lean) 中的一致。
+- [denominators.py](denominators.py) 计算[原数和平方最后合格档位分别为 $`k,\ell`$](denominators.md)时的最小既约分母。可以替换两个正整数。`--example` 给出一个具体分子，`--check` 核对小范围完整枚举和 15,150 组余差。
+- [formula.py](formula.py) 使用整数计算检验[直接公式](formula.md)所用的 347 条对数界、24,774 组有限情形及适用范围外的一个反例。
 - [lamps.py](lamps.py) 用一个数的前 2027 次幂记录环城 0 号灯的连续读数，读回误差符号后用二元线性方程还原整座环城。
 
 ## 排除更小的预算
