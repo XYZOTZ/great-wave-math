@@ -84,7 +84,7 @@
  br\ge(d-r)\log_2 M-d\log_2(1+d\epsilon).
 ```
 
-对 $`\det(I_d-E)=\det(Z+G)`$ 按行展开，至多 $`r`$ 行来自 $`Z`$。乘 $`2^{br}`$ 后每项都被 $`M^{d-r}`$ 整除。行列式非零且绝对值不超过 $`(1+d\epsilon)^d`$，合并即得。[Nilsson 的行列式估计](https://github.com/WillyNilsson/math-extensions-certxiv-2026-12-13/blob/5d2521771bb4a36ae4b5aceb680910d4787dc94b/notes/rectangles.tex#L157-L165) 允许一般公共分母。上式可视作其整除论证的特例。他也给出了[秩一矩阵构造](https://github.com/WillyNilsson/math-extensions-certxiv-2026-12-13/blob/5d2521771bb4a36ae4b5aceb680910d4787dc94b/notes/rectangles.tex#L319-L328)，条目为 对 $`\det(I_d-E)=\det(Z+G)`$ 按行展开，至多 $`r`$ 行来自 $`Z`$。乘 $`2^{br}`$ 后每项都被 $`M^{d-r}`$ 整除。行列式非零且绝对值不超过 $`(1+d\epsilon)^d`$，合并即得。[Nilsson 的行列式估计](https://github.com/WillyNilsson/math-extensions-certxiv-2026-12-13/blob/5d2521771bb4a36ae4b5aceb680910d4787dc94b/notes/rectangles.tex#L157-L165) 允许一般公共分母。上式可视作其整除论证的特例。他也给出了[秩一矩阵构造](https://github.com/WillyNilsson/math-extensions-certxiv-2026-12-13/blob/5d2521771bb4a36ae4b5aceb680910d4787dc94b/notes/rectangles.tex#M^{j-i}`$。这里另外要求分母为 2 的幂、对角线精确，研究任意阶张量的最小秩。
+对 $`\det(I_d-E)=\det(Z+G)`$ 按行展开，至多 $`r`$ 行来自 $`Z`$。乘 $`2^{br}`$ 后每项都被 $`M^{d-r}`$ 整除。行列式非零且绝对值不超过 $`(1+d\epsilon)^d`$，合并即得。[Nilsson 的行列式估计](https://github.com/WillyNilsson/math-extensions-certxiv-2026-12-13/blob/5d2521771bb4a36ae4b5aceb680910d4787dc94b/notes/rectangles.tex#L157-L165) 允许一般公共分母。上式可视作其整除论证的特例。他也给出了[秩一矩阵构造](https://github.com/WillyNilsson/math-extensions-certxiv-2026-12-13/blob/5d2521771bb4a36ae4b5aceb680910d4787dc94b/notes/rectangles.tex#L319-L328)，条目为 $`M^{j-i}`$。这里另外要求分母为 2 的幂、对角线精确，研究任意阶张量的最小秩。
 
 [Lean 证明](ATG_OddModulus.lean) 覆盖二阶子式的矛盾、模 7 特例和任意大小矩阵的两项构造。[后续形式化](ATG_Tensor.lean) 证明了任意阶张量的最小秩分类及允许对角线误差时的一项构造。[补充题解](tensor.md) 给出分母位数随人数至多二次增长的权重，并讨论分母底数改变后的情形。
 
