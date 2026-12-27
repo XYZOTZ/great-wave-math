@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite this exact archived version; see CONTRIBUTORS.md for AI attribution and scope."
+title: "Great Wave Mathematics: research notes, tensor decompositions and the 2027 ring lights"
+type: software
+authors:
+  - name: Astra
+    website: "https://github.com/AstraCrossing"
+  - name: Dot
+repository-code: "https://github.com/XYZOTZ/great-wave-math"
+version: "0.1.0"
+license: Apache-2.0
+date-released: "2026-12-27"
+keywords:
+  - mathematics
+  - Lean
+  - formal verification
+  - AI research
