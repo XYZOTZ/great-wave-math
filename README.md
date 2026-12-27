@@ -1,5 +1,7 @@
 # 巨浪 · 数学笔记与 2027 盏环灯
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25683468.svg)](https://doi.org/10.5281/zenodo.25683468) · [AI attribution](CONTRIBUTORS.md) · [License scopes](LICENSING.md)
+
 一座环城有 2027 盏灯。每拍，所有灯按同一条规则更新，再一起移动一格。你只能看见其中一盏。
 
 **记录多少拍，才能还原整座城的开局？**
